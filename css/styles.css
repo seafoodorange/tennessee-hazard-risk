@@ -1,0 +1,510 @@
+/* styles.css: styling for index.html. The map's own styling comes from the ArcGIS SDK stylesheet. */
+
+/* ---------- Colors and fonts, defined once and reused below ---------- */
+:root {
+    --page: #050505;
+    --surface: #0e0e0e;
+    --border: #262626;
+    --text: #ececec;
+    --text-muted: #a3a3a3;
+    --accent: #ff5f3a;
+    --link: #6ec8ff;
+    --warning-bg: #140806;
+
+    --font: Georgia, "Times New Roman", serif;
+}
+
+/* ---------- Page basics ---------- */
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    background-color: var(--page);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 17px;
+    line-height: 1.65;
+}
+
+h1,
+h2,
+h3,
+h4 {
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+h2 {
+    font-size: 1.9rem;
+    margin: 0 0 16px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+h3 {
+    font-size: 1.2rem;
+    margin: 0 0 8px;
+}
+
+p {
+    margin: 0 0 12px;
+}
+
+a {
+    color: var(--link);
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 16px;
+}
+
+.section {
+    padding: 64px 0;
+    border-top: 1px solid var(--border);
+    scroll-margin-top: 56px;
+}
+
+.section-intro {
+    max-width: 800px;
+    color: var(--text-muted);
+    margin-bottom: 28px;
+}
+
+/* Small uppercase labels used in several places */
+.qa-label,
+.card-label {
+    margin: 0 0 4px;
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+}
+
+/* ---------- Navigation bar ---------- */
+.site-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background-color: var(--page);
+    border-bottom: 1px solid var(--border);
+}
+
+.site-nav {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 16px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+}
+
+.brand {
+    color: var(--text);
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.site-nav ul {
+    display: flex;
+    gap: 22px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow-x: auto;
+}
+
+.site-nav ul a {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.site-nav ul a:hover,
+.site-nav ul a:focus {
+    color: var(--accent);
+}
+
+/* ---------- Title section ---------- */
+.hero {
+    padding: 112px 0 80px;
+    scroll-margin-top: 56px;
+}
+
+.hero h1 {
+    font-size: 3.4rem;
+    margin: 0 0 20px;
+    max-width: 850px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.lead {
+    font-size: 1.3rem;
+    color: var(--text-muted);
+    max-width: 760px;
+}
+
+.byline {
+    color: var(--accent);
+    font-size: 0.8rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+/* ---------- Cards: a rule across the top instead of a filled box ---------- */
+.event-grid,
+.qa-grid,
+.card-grid {
+    display: grid;
+    gap: 32px;
+}
+
+.event-card,
+.qa,
+.data-card {
+    border-top: 2px solid var(--accent);
+    padding-top: 16px;
+}
+
+/* ---------- Background section ---------- */
+.event-grid {
+    grid-template-columns: repeat(2, 1fr);
+}
+
+.event-photo {
+    margin: 0 0 16px;
+}
+
+.event-photo img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    background-color: var(--surface);
+}
+
+.event-photo figcaption {
+    margin-top: 6px;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+}
+
+.event-link {
+    font-size: 0.95rem;
+}
+
+.sources {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 0;
+}
+
+/* ---------- Questions and answers ---------- */
+.qa-grid {
+    grid-template-columns: repeat(3, 1fr);
+    margin-bottom: 40px;
+}
+
+.qa-question {
+    font-size: 1.15rem;
+    margin-bottom: 16px;
+}
+
+/* ---------- Map and controls ---------- */
+.explore {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 16px;
+    align-items: start;
+}
+
+.controls {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    padding: 16px;
+    font-size: 0.9rem;
+}
+
+.controls > label {
+    display: block;
+    margin: 16px 0 4px;
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+}
+
+.controls > label:first-child {
+    margin-top: 0;
+}
+
+.controls select {
+    width: 100%;
+    padding: 8px;
+    font-family: inherit;
+    font-size: 0.9rem;
+    color: var(--text);
+    background-color: var(--page);
+    border: 1px solid var(--border);
+}
+
+.check {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    margin-top: 16px;
+}
+
+.check input {
+    margin-top: 5px;
+}
+
+.stats-summary {
+    margin: 16px 0 8px;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+.status {
+    margin: 12px 0 0;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+.status.error {
+    color: #ff9c8f;
+    font-weight: 700;
+}
+
+.tools-title {
+    margin: 24px 0 8px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    font-size: 0.72rem;
+    font-weight: 400;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+}
+
+.tools-list {
+    margin: 0 0 12px;
+    padding-left: 18px;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+}
+
+.tools-list li {
+    margin-bottom: 6px;
+}
+
+.clear-button {
+    width: 100%;
+    padding: 8px;
+    font-family: inherit;
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text);
+    background-color: transparent;
+    border: 1px solid var(--accent);
+    cursor: pointer;
+}
+
+.clear-button:hover,
+.clear-button:focus {
+    background-color: var(--accent);
+    color: var(--page);
+}
+
+arcgis-map {
+    display: block;
+    height: 78vh;
+    min-height: 600px;
+}
+
+/* ---------- Table beside the map ---------- */
+.table-wrap {
+    overflow-x: auto;
+}
+
+.controls table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+}
+
+.controls th,
+.controls td {
+    padding: 4px 6px;
+    text-align: right;
+    border-bottom: 1px solid var(--border);
+}
+
+.controls th:first-child,
+.controls td:first-child {
+    text-align: left;
+}
+
+.swatch {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    margin-right: 6px;
+    vertical-align: middle;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+/* ---------- Popup content (inside the map component) ---------- */
+.tract-popup table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+    margin-bottom: 8px;
+}
+
+.tract-popup th,
+.tract-popup td {
+    text-align: left;
+    padding: 3px 4px;
+    border-bottom: 1px solid #ddd;
+}
+
+.tract-popup h4 {
+    margin: 8px 0 4px;
+    font-size: 0.9rem;
+}
+
+/* ---------- Data, analysis, credits ---------- */
+.card-grid {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+.card-label {
+    margin-top: 12px;
+}
+
+.card-label + p {
+    margin-bottom: 0;
+}
+
+.steps {
+    max-width: 800px;
+    padding-left: 20px;
+}
+
+.steps li {
+    margin-bottom: 12px;
+}
+
+#analysis h3 {
+    margin-top: 32px;
+}
+
+#analysis p {
+    max-width: 800px;
+}
+
+.source-list {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 0.9rem;
+}
+
+.source-list li {
+    margin-bottom: 6px;
+}
+
+.notice {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    border-left: 3px solid var(--accent);
+    padding-left: 12px;
+}
+
+/* ---------- Limitations ---------- */
+.callout {
+    background-color: var(--warning-bg);
+    border: 1px solid var(--accent);
+    border-left-width: 6px;
+    padding: 32px;
+}
+
+.callout h2 {
+    color: var(--accent);
+}
+
+.callout li {
+    margin-bottom: 10px;
+}
+
+/* ---------- Glossary ---------- */
+.glossary {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px 40px;
+    margin: 0;
+}
+
+.glossary dt {
+    font-weight: 700;
+    color: var(--accent);
+}
+
+.glossary dd {
+    margin: 0;
+    color: var(--text-muted);
+}
+
+/* ---------- Footer ---------- */
+.site-footer {
+    border-top: 1px solid var(--border);
+    padding: 32px 0;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.site-footer p {
+    margin: 0;
+}
+
+/* ---------- Narrow screens ---------- */
+@media (max-width: 900px) {
+    .hero h1 {
+        font-size: 2.2rem;
+    }
+
+    .event-grid,
+    .qa-grid,
+    .card-grid,
+    .glossary,
+    .explore {
+        grid-template-columns: 1fr;
+    }
+
+    arcgis-map {
+        height: 70vh;
+        min-height: 420px;
+    }
+
+    .site-nav {
+        gap: 12px;
+    }
+
+    .brand {
+        display: none;
+    }
+}

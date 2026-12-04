@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Natural Hazard Risk in Tennessee</title>
+    <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+    <meta name="description" content="An interactive map of FEMA National Risk Index ratings across Tennessee.">
+
+    <!-- ArcGIS Maps SDK for JavaScript 5.1 -->
+    <script type="module" src="https://js.arcgis.com/5.1/"></script>
+    <link rel="stylesheet" href="https://js.arcgis.com/5.1/esri/themes/light/main.css">
+
+    <!-- Site styles (after the SDK styles so they can override them) and site script -->
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="js/main.js" defer></script>
+</head>
+
+<body>
+
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Page sections">
+            <a class="brand" href="#top">Tennessee Hazard Risk</a>
+            <ul>
+                <li><a href="#background">Background</a></li>
+                <li><a href="#explore">Explore</a></li>
+                <li><a href="#data">Data</a></li>
+                <li><a href="#analysis">Analysis</a></li>
+                <li><a href="#limitations">Limitations</a></li>
+                <li><a href="#glossary">Glossary</a></li>
+                <li><a href="#credits">Credits</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+
+        <!-- Title -->
+        <section class="hero" id="top">
+            <div class="container">
+                <h1>Natural Hazard Risk in Tennessee</h1>
+                <p class="lead">Where are expected losses from natural hazards highest, and where is community resilience
+                    lowest? Find out with this interactive map of FEMA's National Risk Index across the state of Tennessee.</p>
+                <p class="byline">Logan Dixon &middot; December 3, 2026</p>
+            </div>
+        </section>
+
+        <!-- Background -->
+        <section class="section" id="background">
+            <div class="container">
+                <h2>Background</h2>
+                <p class="section-intro">Tennessee's state hazard mitigation plan identifies 13 hazards of prime concern. A
+                    state commission presentation also notes a seismic zone in East Tennessee, in addition to the New Madrid
+                    zone in West Tennessee. Two recent disasters in the Appalachian part of the state show how different
+                    those hazards can be.</p>
+
+                <div class="event-grid">
+                    <article class="event-card">
+                        <!-- Photo -->
+                        <figure class="event-photo">
+                            <img src="images/chimney-tops-2-fire.jpg" alt="The Chimney Tops 2 wildfire spreading down a steep cliff." loading="lazy">
+                            <figcaption>NPS photo by Warren Bielenberg</figcaption>
+                        </figure>
+                        <h3>Chimney Tops 2 fire, November 2016</h3>
+                        <p>The Chimney Tops 2 fire was one of many fires in the 2016 Great Smoky Mountains wildfires, also known
+                            as the Sevier County fires. It was reported in Great Smoky Mountains National Park on November 23,
+                            2016, and for several days crews worked to hold it inside a containment area. On November 28,
+                            exceptional drought and winds gusting up to 87 mph drove it out of the park, where it merged with
+                            other fires, many started by embers and downed power lines, and burned into Gatlinburg in Sevier
+                            County. The fires burned about 17,000 acres, about 11,000 of them inside the park, damaged or
+                            destroyed 2,460 structures, and killed 14 people. Reported property losses of up to $2 billion vary
+                            widely by source.</p>
+                        <p class="event-link">On the map: <strong>Sevier County</strong> (Area in focus).</p>
+                        <p class="sources">Sources:
+                            <a href="https://www.nps.gov/grsm/learn/chimney-tops-2-fire.htm" target="_blank" rel="noopener">National Park Service</a>,
+                            <a href="https://lessons.wildfire.gov/incident/chimney-tops-2-fire-review-2016" target="_blank" rel="noopener">U.S. Forest Service review</a>,
+                            <a href="https://wildfiretoday.com/?p=51775" target="_blank" rel="noopener">Wildfire Today</a>.</p>
+                    </article>
+
+                    <article class="event-card">
+                        <!-- Photo -->
+                        <figure class="event-photo">
+                            <img src="images/helene-flooding.jpg" alt="Hurricane Helene Damage" loading="lazy">
+                            <figcaption>Tennessee Emergency Management Authority</figcaption>
+                        </figure>
+                        <h3>Hurricane Helene flooding, September 2024</h3>
+                        <p>Remnants of Hurricane Helene brought record flooding to East Tennessee on September 26&ndash;27, 2024,
+                            with more than 10 inches of rain in some counties. A Tennessee Valley Authority spokesperson described
+                            the rainfall on the Nolichucky River watershed as about a 1-in-5,000-year event. In Erwin, the flooded
+                            Nolichucky stranded more than 50 patients and staff on the roof of Unicoi County Hospital until they
+                            were rescued by helicopter, and washed away part of the I-26 bridges over the river. Early on
+                            September 28, the TVA warned that failure of the Nolichucky Dam was imminent and local authorities
+                            ordered an evacuation; by late morning the river was falling. As of October 11, 2024, 17 deaths in
+                            Tennessee were confirmed, and by October 4, individuals in eight counties could apply for FEMA
+                            assistance.</p>
+                        <p class="event-link">On the map: the <strong>eight counties</strong> (Area in focus): Carter, Cocke,
+                            Greene, Hamblen, Hawkins, Johnson, Unicoi and Washington.</p>
+                        <p class="sources">Sources:
+                            <a href="https://www.aol.com/helenes-path-created-destruction-east-223436753.html" target="_blank" rel="noopener">Knoxville News Sentinel</a>,
+                            <a href="https://cbsnews.com/amp/miami/news/tennessee-hospital-roof-rescue-ballad-health-hurricane-helene-erwin-flooding" target="_blank" rel="noopener">CBS News</a>,
+                            <a href="https://www.tn.gov/tema/news/2024/10/4/flash-report--11-hurricane-helene.html" target="_blank" rel="noopener">TEMA Flash Report #11</a>,
+                            <a href="https://www.tn.gov/tema/news/2024/10/11/flash-report--18-hurricane-helene.html" target="_blank" rel="noopener">TEMA Flash Report #18</a>,
+                            <a href="https://en.wikipedia.org/wiki/Hurricane_Helene" target="_blank" rel="noopener">Wikipedia</a>.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- Map -->
+        <section class="section" id="explore">
+            <div class="container">
+                <h2>Explore the map</h2>
+
+                <div class="qa-grid">
+                    <article class="qa">
+                        <p class="qa-label">Question</p>
+                        <h3 class="qa-question">Where is natural hazard risk highest in Tennessee, and which hazards drive it?</h3>
+                        <p class="qa-label">Answer</p>
+                        <p>Use <em>MAP SHOWS</em> to pick overall risk, or a single hazard such as flooding, tornado or
+                            wildfire. Darker colors mean higher ratings. Click any area on the map to see its rating for
+                            each hazard that applies there.</p>
+                    </article>
+                    <article class="qa">
+                        <p class="qa-label">Question</p>
+                        <h3 class="qa-question">How do the places hit by Hurricane Helene and the Chimney Tops 2 fire compare with the rest of the state?</h3>
+                        <p class="qa-label">Answer</p>
+                        <p>Choose an area under <em>AREA IN FOCUS</em>. The table counts how many census tracts (the small
+                            areas the map is divided into) fall in each rating, and compares the shares with the whole
+                            state.</p>
+                    </article>
+                    <article class="qa">
+                        <p class="qa-label">Question</p>
+                        <h3 class="qa-question">Which places may need the most help when a hazard strikes?</h3>
+                        <p class="qa-label">Answer</p>
+                        <p>Tick the checkbox to highlight areas rated high for risk and low for community resilience: places
+                            with more at stake and less capacity to prepare, adapt and recover. When a single hazard is
+                            shown, the highlight uses that hazard's risk rating.</p>
+                    </article>
+                </div>
+
+                <div class="explore">
+                    <aside class="controls" aria-label="Map controls">
+                        <label for="viewSelect">Map shows</label>
+                        <select id="viewSelect"></select>
+
+                        <label for="areaSelect">Area in focus</label>
+                        <select id="areaSelect">
+                            <option value="all">All of Tennessee</option>
+                            <option value="helene">Hurricane Helene (2024): eight counties</option>
+                            <option value="sevier">Sevier County (2016 Chimney Tops 2 fire)</option>
+                        </select>
+
+                        <div class="check">
+                            <input type="checkbox" id="needsHelpBox">
+                            <label for="needsHelpBox">Highlight areas rated Relatively High or Very High for risk and
+                                Relatively Low or Very Low for community resilience</label>
+                        </div>
+
+                        <p class="stats-summary" id="statsSummary" aria-live="polite"></p>
+                        <div class="table-wrap" id="statsTable"></div>
+                        <p class="status" id="status">Starting&hellip;</p>
+
+                        <h3 class="tools-title">Map tools</h3>
+                        <ul class="tools-list">
+                            <li><strong>Layers</strong> and <strong>Basemap gallery</strong> (top right): turn the risk
+                                layer on or off, or change the background map.</li>
+                            <li><strong>Measure distance</strong>: click points on the map; double-click to finish.</li>
+                            <li><strong>Measure area</strong>: click the corners of a shape; double-click to close it.</li>
+                        </ul>
+                        <p class="tools-list">Note: Lengths under 100&nbsp;km are measured on a flat map projection (planar) and longer
+                            ones along the Earth's curved surface (geodesic), according to Esri's documentation.</p>
+                        <button type="button" class="clear-button" id="clearButton">Clear measurements</button>
+                    </aside>
+
+                    <arcgis-map basemap="streets" center="-86, 35.8" zoom="7" popup-component-enabled>
+                        <arcgis-popup slot="popup"></arcgis-popup>
+
+                        <arcgis-zoom slot="top-left"></arcgis-zoom>
+                        <arcgis-home slot="top-left"></arcgis-home>
+
+                        <arcgis-search slot="top-right"></arcgis-search>
+
+                        <arcgis-expand slot="top-right" group="tools" expand-icon="layers" expand-tooltip="Layers">
+                            <arcgis-layer-list></arcgis-layer-list>
+                        </arcgis-expand>
+                        <arcgis-expand slot="top-right" group="tools" expand-icon="basemap" expand-tooltip="Basemap gallery">
+                            <arcgis-basemap-gallery></arcgis-basemap-gallery>
+                        </arcgis-expand>
+                        <arcgis-expand slot="top-right" group="tools" expand-icon="measure" expand-tooltip="Measure distance">
+                            <arcgis-distance-measurement-2d></arcgis-distance-measurement-2d>
+                        </arcgis-expand>
+                        <arcgis-expand slot="top-right" group="tools" expand-icon="measure-area" expand-tooltip="Measure area">
+                            <arcgis-area-measurement-2d></arcgis-area-measurement-2d>
+                        </arcgis-expand>
+
+                        <arcgis-legend slot="bottom-right"></arcgis-legend>
+                        <arcgis-scale-bar slot="bottom-left" unit="dual"></arcgis-scale-bar>
+                    </arcgis-map>
+                </div>
+            </div>
+        </section>
+
+        <!-- Data -->
+        <section class="section" id="data">
+            <div class="container">
+                <h2>Data</h2>
+                <p class="section-intro">The map uses one layer from FEMA's National Risk Index, filtered to Tennessee. It
+                    covers 18 natural hazards: avalanche, coastal flooding, cold wave, drought, earthquake, hail, heat wave,
+                    hurricane, ice storm, inland flooding, landslide, lightning, strong wind, tornado, tsunami, volcanic
+                    activity, wildfire and winter weather. The terms are defined in the Glossary.</p>
+                <div class="card-grid">
+                    <article class="data-card">
+                        <h3>National Risk Index layer</h3>
+                        <p class="card-label">Source</p>
+                        <p><em>National Risk Index Census Tracts</em>, published by FEMA in the ArcGIS Living Atlas of the World.
+                            Data version December 2025 (1.20.0), item updated December 18, 2025. The page loads it live from
+                            ArcGIS Online.</p>
+                    </article>
+                    <article class="data-card">
+                        <h3>Risk Index</h3>
+                        <p class="card-label">Source</p>
+                        <p>Calculated by FEMA from three components: Expected Annual Loss &times; (Social Vulnerability &divide;
+                            Community Resilience). The source of each component is listed in the next three entries.</p>
+                    </article>
+                    <article class="data-card">
+                        <h3>Expected Annual Loss</h3>
+                        <p class="card-label">Source</p>
+                        <p>Many agencies, including FEMA, NOAA, USGS and USDA; the full list is on the layer's item page.
+                            According to the layer's description, building value and population exposure are based on FEMA's
+                            Hazus 6.0, adjusted for inflation to December 2024 dollars, and agriculture values are based on the
+                            USDA 2017 Census of Agriculture.</p>
+                    </article>
+                    <article class="data-card">
+                        <h3>Social Vulnerability</h3>
+                        <p class="card-label">Source</p>
+                        <p>According to the layer's description, the U.S. Census Community Resilience Estimate.</p>
+                    </article>
+                    <article class="data-card">
+                        <h3>Community Resilience</h3>
+                        <p class="card-label">Source</p>
+                        <p>The University of South Carolina Hazards and Vulnerability Research Institute's 2020 Baseline
+                            Resilience Indicators for Communities, modified by FEMA.</p>
+                    </article>
+                    <article class="data-card">
+                        <h3>Census tract boundaries</h3>
+                        <p class="card-label">Source</p>
+                        <p>The U.S. Census Bureau's 2021 TIGER/Line shapefiles.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- Analysis -->
+        <section class="section" id="analysis">
+            <div class="container">
+                <h2>Analysis</h2>
+                <p class="section-intro">The page does not recalculate FEMA's ratings. It lets a reader ask questions of them.
+                    Five things can be done with the map:</p>
+
+                <ol class="steps">
+                    <li><strong>Classify.</strong> Each area is colored by the rating FEMA published for the measure chosen
+                        under <em>Map shows</em>, making this a choropleth map. Darker means higher.</li>
+                    <li><strong>Filter.</strong> <em>Area in focus</em> and the checkbox run an attribute query on the layer,
+                        such as "which areas in these eight counties have a Very High rating?" Areas that do not match fade
+                        out.</li>
+                    <li><strong>Summarize.</strong> The table counts the census tracts in focus by rating. Share is the
+                        tracts in a rating divided by all tracts in focus, shown to one decimal place and computed from the
+                        live layer.</li>
+                    <li><strong>Inspect.</strong> Clicking an area opens a popup with its ratings, including one for each
+                        hazard type.</li>
+                    <li><strong>Locate and measure.</strong> Search finds a place by name, and the measurement tools give
+                        distances and areas on the map.</li>
+                </ol>
+                <h3>Reading the highlight</h3>
+                <p>Community resilience is one of the inputs to the Risk Index, and low resilience itself raises risk. A high
+                    risk rating and a low resilience rating are therefore not independent. The highlight shows places where
+                    both measures point the same way. It is a way to find places to look at more closely, not a separate
+                    finding.</p>
+            </div>
+        </section>
+
+        <!-- Limitations -->
+        <section class="section" id="limitations">
+            <div class="container">
+                <div class="callout">
+                    <h2>Limitations</h2>
+                    <p>Please read these before using the map for any decision.</p>
+                    <ul>
+                        <li><strong>Planning data only.</strong> FEMA states that the National Risk Index is meant for planning
+                            purposes only, was created for broad nationwide comparisons, and is not a substitute for localized
+                            risk assessment. Nationwide inputs are in many cases less accurate than available local data.</li>
+                        <li><strong>Ratings are relative.</strong> FEMA ranks each census tract against all other U.S. census
+                            tracts, as a percentile score from 0 to 100 and a rating from Very Low to Very High. A Very High
+                            rating means high compared with the rest of the country; it does not give the probability of an
+                            event or an amount of damage.</li>
+                        <li><strong>Areas can be large.</strong> In rural areas a census tract may include several
+                            communities, so its rating may not describe any one of them.</li>
+                        <li><strong>Models, not records.</strong> The ratings are model outputs. They do not record what
+                            happened in 2016 or 2024, so this page cannot show whether either event was foreseen.</li>
+                        <li><strong>Counties approximate the disasters.</strong> The focus areas are chosen by county name and
+                            do not use flood extents or the fire perimeter.</li>
+                        <li><strong>Some inputs are dated.</strong> Resilience is based on 2020 data, and census tract
+                            boundaries on 2021 files. The layer is FEMA's December 2025 version and may change when FEMA
+                            updates it.</li>
+                        <li><strong>Gray areas.</strong> Areas marked Not Applicable, Insufficient Data or No Rating are drawn
+                            in gray. FEMA uses No Rating where no building, population or agriculture value is exposed or the
+                            calculated frequency is zero.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Glossary -->
+        <section class="section" id="glossary">
+            <div class="container">
+                <h2>Glossary</h2>
+                <dl class="glossary">
+                    <div><dt>Attribute query</dt><dd>A question asked of a map layer's data table, such as "areas where the rating is Very High." Areas that match are kept in focus.</dd></div>
+                    <div><dt>Census tract</dt><dd>A subdivision of a county for which the Census Bureau collects statistical data. Each colored area on the map is one census tract.</dd></div>
+                    <div><dt>Choropleth map</dt><dd>A map that colors areas according to a value, such as a rating.</dd></div>
+                    <div><dt>Community resilience</dt><dd>A community's ability to prepare for hazards, adapt to changing conditions and recover quickly. A higher rating is better and lowers the Risk Index.</dd></div>
+                    <div><dt>Expected Annual Loss</dt><dd>The average yearly economic loss from natural hazards, for all hazards or for one hazard type.</dd></div>
+                    <div><dt>Risk Index</dt><dd>FEMA's overall measure of natural hazard risk for a community, combining expected losses, social vulnerability and community resilience.</dd></div>
+                    <div><dt>Social vulnerability</dt><dd>How likely certain population groups are to suffer harm from natural hazards. A higher rating raises the Risk Index.</dd></div>
+                </dl>
+            </div>
+        </section>
+
+        <!-- Credits -->
+        <section class="section" id="credits">
+            <div class="container">
+                <h2>Credits and sources</h2>
+
+                <div class="card-grid">
+                    <article class="data-card">
+                        <h3>Data</h3>
+                        <p>Federal Emergency Management Agency (FEMA), <em>National Risk Index Census Tracts</em>, data version
+                            December 2025 (1.20.0), ArcGIS Living Atlas of the World, item updated December 18, 2025,
+                            <a href="https://www.arcgis.com/home/item.html?id=9da4eeb936544335a6db0cd7a8448a51" target="_blank" rel="noopener">item page</a>.
+                            Item page viewed December 3, 2026. The map loads the layer live each time the page is opened.</p>
+                        <p class="notice">This product uses the Federal Emergency Management Agency's National Risk Index
+                            dataset API or downloadable datasets but is not endorsed by FEMA. The Federal Government or FEMA
+                            cannot vouch for the data or analyses derived from these data after the data have been retrieved
+                            from the Agency's website(s).</p>
+                    </article>
+
+                    <article class="data-card">
+                        <h3>FEMA definitions</h3>
+                        <ul class="source-list">
+                            <li><a href="https://hazards.fema.gov/nri/determining-risk" target="_blank" rel="noopener">Determining risk</a></li>
+                            <li><a href="https://hazards.fema.gov/nri/community-resilience" target="_blank" rel="noopener">Community resilience</a></li>
+                            <li><a href="https://hazards.fema.gov/nri/social-vulnerability" target="_blank" rel="noopener">Social vulnerability</a></li>
+                            <li><a href="https://hazards.fema.gov/nri/understanding-scores-ratings" target="_blank" rel="noopener">Understanding scores and ratings</a></li>
+                            <li><a href="https://hazards.fema.gov/nri/data-resources" target="_blank" rel="noopener">Data resources and technical documentation</a></li>
+                        </ul>
+                    </article>
+
+                    <article class="data-card">
+                        <h3>Background</h3>
+                        <ul class="source-list">
+                            <li><a href="https://www.tn.gov/tema/prepare/tennessee-threats.html" target="_blank" rel="noopener">Tennessee Emergency Management Agency: Tennessee Threats</a></li>
+                            <li><a href="https://tn.gov/content/dam/tn/tacir/commission-meetings/2019december/2019Dec_Tab9TCommunityResilience_Presentation.pdf" target="_blank" rel="noopener">Tennessee Advisory Commission on Intergovernmental Relations: community resilience presentation (2019)</a></li>
+                            <li><a href="https://www.nps.gov/grsm/learn/chimney-tops-2-fire.htm" target="_blank" rel="noopener">National Park Service: Chimney Tops 2 Fire</a></li>
+                            <li><a href="https://lessons.wildfire.gov/incident/chimney-tops-2-fire-review-2016" target="_blank" rel="noopener">U.S. Forest Service: Chimney Tops 2 Fire Review 2016</a></li>
+                            <li><a href="https://wildfiretoday.com/?p=51775" target="_blank" rel="noopener">Wildfire Today: Chimney Tops 2 Fire at Gatlinburg</a></li>
+                            <li><a href="https://www.aol.com/helenes-path-created-destruction-east-223436753.html" target="_blank" rel="noopener">Knoxville News Sentinel: How Helene's path created destruction in East Tennessee</a></li>
+                            <li><a href="https://www.tn.gov/tema/news/2024/10/4/flash-report--11-hurricane-helene.html" target="_blank" rel="noopener">TEMA: Flash Report #11, Hurricane Helene</a></li>
+                            <li><a href="https://storymaps.arcgis.com/stories/57af2ac1866f42d58bedb2f3c2154f8b" target="_blank" rel="noopener">University of Tennessee: Hurricane Helene Impacts to Northeast Tennessee</a></li>
+                            <li><a href="https://experience.arcgis.com/experience/376770c1113943b6b5f6b58ff1c2fb5c/page/FEMA-NRI" target="_blank" rel="noopener">FEMA NRI overview (note on rural tracts)</a></li>
+                            <li><a href="https://www.doi.gov/pressreleases/national-park-service-releases-review-chimney-tops-2-fire" target="_blank" rel="noopener">U.S. Department of the Interior: National Park Service Releases Review of Chimney Tops 2 Fire</a></li>
+                            <li><a href="https://en.wikipedia.org/wiki/2016_Great_Smoky_Mountains_wildfires" target="_blank" rel="noopener">Wikipedia: 2016 Great Smoky Mountains wildfires</a></li>
+                        </ul>
+                    </article>
+
+                    <article class="data-card">
+                        <h3>Software and photos</h3>
+                        <ul class="source-list">
+                            <li>Esri ArcGIS Maps SDK for JavaScript 5.1, with map components.</li>
+                            <li><a href="https://developers.arcgis.com/javascript/latest/sample-code/measurement-2d/" target="_blank" rel="noopener">Esri: Measurement in 2D</a> (measurement modes).</li>
+                            <li>Photo credits are given under each photo.</li>
+                        </ul>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p><strong>Logan Dixon</strong></p>
+            <p>GISC-2338 Final Project</p>
+        </div>
+    </footer>
+
+</body>
+
+</html>
