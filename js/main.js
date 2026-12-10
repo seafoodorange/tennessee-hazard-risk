@@ -41,6 +41,14 @@ const statsSummary = document.getElementById("statsSummary");
 const statsTable = document.getElementById("statsTable");
 const statusText = document.getElementById("status");
 const clearButton = document.getElementById("clearButton");
+const shareButton = document.getElementById("shareButton");
+const shareLink = document.getElementById("shareLink");
+const downloadButton = document.getElementById("downloadButton");
+const hiddenHazardsText = document.getElementById("hiddenHazards");
+
+// Settings in the page address, for shared links, for example:
+// index.html?view=WFIR_RISKR&area=sevier&highlight=1&x=-83.5&y=35.7&z=10
+const urlSettings = new URLSearchParams(window.location.search);
 
 // ---------- Small helper functions ----------
 function setStatus(message, isError) {
@@ -100,7 +108,7 @@ async function main() {
         portalItem: { id: NRI_ITEM_ID },
         outFields: ["*"],
         opacity: 0.75,
-        title: "NRI census tracts (Tennessee)",
+        title: "FEMA National Risk Index (Tennessee)",
         definitionExpression: STATE_WHERE
     });
     await nri.load();
@@ -108,13 +116,29 @@ async function main() {
     // ---------- Choices for "Map shows" ----------
     // Every hazard has a risk rating field that ends in _RISKR (for example WFIR_RISKR).
     // The hazard's name is the first part of the field's alias.
-    const hazards = nri.fields
+    const allHazards = nri.fields
         .filter((field) => field.name.endsWith("_RISKR"))
         .map((field) => ({
             field: field.name,
             label: field.alias.split(" - ")[0].trim()
         }))
         .sort((a, b) => a.label.localeCompare(b.label));
+
+    // Count the Tennessee tracts with a real rating (Very Low to Very High) for each hazard.
+    // Hazards with none, such as tsunami, are left out of the menu. The counts come from the
+    // live layer, so the menu follows the data if FEMA updates it.
+    const ratedCounts = await Promise.all(allHazards.map((hazard) =>
+        nri.queryFeatureCount({
+            where: STATE_WHERE + " AND " + hazard.field + " IN (" + quotedList(RATINGS) + ")"
+        })
+    ));
+    const hazards = allHazards.filter((hazard, i) => ratedCounts[i] > 0);
+    const notRated = allHazards.filter((hazard, i) => ratedCounts[i] === 0);
+
+    // Name the hazards that were left out, in the Data section
+    hiddenHazardsText.textContent = notRated.length > 0
+        ? notRated.map((hazard) => hazard.label.toLowerCase()).join(", ")
+        : "none";
 
     const views = {};
     const compositeGroup = document.createElement("optgroup");
@@ -146,8 +170,22 @@ async function main() {
         sevier: STATE_WHERE + " AND " + countyWhere(SEVIER_COUNTY)
     };
 
+    // A shared link can set the starting choices; values that do not exist are ignored
+    if (urlSettings.get("view") in views) {
+        viewSelect.value = urlSettings.get("view");
+    }
+    if (urlSettings.get("area") in areas) {
+        areaSelect.value = urlSettings.get("area");
+    }
+    needsHelpBox.checked = urlSettings.get("highlight") === "1";
+
     function currentView() {
         return views[viewSelect.value];
+    }
+
+    // The visible name of the chosen area, for example "Sevier County (2016 Chimney Tops 2 fire)"
+    function areaName() {
+        return areaSelect.options[areaSelect.selectedIndex].text;
     }
 
     // The "where" clause for the areas in focus: the chosen area, plus the checkbox if it is ticked
@@ -171,6 +209,8 @@ async function main() {
         return {
             type: "unique-value",
             field: view.field,
+            // The heading shown in the legend
+            legendOptions: { title: view.label },
             uniqueValueInfos: infos,
             defaultSymbol: { type: "simple-fill", color: GRAY, outline: OUTLINE },
             defaultLabel: "Not applicable, insufficient data or no rating"
@@ -227,6 +267,22 @@ async function main() {
     mapElement.map.add(nri);
     const layerView = await mapElement.view.whenLayerView(nri);
 
+    // Remember the census tract that was clicked last, so its ratings can go on the downloaded image.
+    // Clicking somewhere with no tract clears it.
+    let selectedTract = null;
+    mapElement.view.on("click", async (event) => {
+        const hit = await mapElement.view.hitTest(event, { include: [nri] });
+        selectedTract = hit.results.length > 0 ? hit.results[0].graphic.attributes : null;
+    });
+
+    // A shared link can also set the map position and zoom
+    const x = parseFloat(urlSettings.get("x"));
+    const y = parseFloat(urlSettings.get("y"));
+    const z = parseFloat(urlSettings.get("z"));
+    if (!isNaN(x) && !isNaN(y) && !isNaN(z)) {
+        await mapElement.view.goTo({ center: [x, y], zoom: z }, { animate: false });
+    }
+
     // ---------- Counting ----------
     // Returns a Map such as { "Very High" => 12, "Very Low" => 340 } for the tracts that match "where"
     async function countByRating(field, where) {
@@ -270,8 +326,24 @@ async function main() {
         const stateTotal = total(statewide);
         const colors = PALETTES[view.palette];
 
-        statsSummary.textContent = view.label + ": " + focusTotal.toLocaleString() + " of " +
-            stateTotal.toLocaleString() + " Tennessee census tracts in focus.";
+        // A written description of what the map shows, also read out by screen readers
+        // (the map element points to it with aria-describedby)
+        let mostCommon = RATINGS[0];
+        for (const rating of RATINGS) {
+            if ((inFocus.get(rating) || 0) > (inFocus.get(mostCommon) || 0)) {
+                mostCommon = rating;
+            }
+        }
+        let summary = "The map shows " + view.label.toLowerCase() + " for " + areaName() + ". " +
+            focusTotal.toLocaleString() + " of " + stateTotal.toLocaleString() + " Tennessee census tracts are in focus";
+        if (needsHelpBox.checked) {
+            summary += " (high risk and low community resilience only)";
+        }
+        summary += ".";
+        if (focusTotal > 0) {
+            summary += " The most common rating is " + mostCommon + " (" + percent(inFocus.get(mostCommon) || 0, focusTotal) + ").";
+        }
+        statsSummary.textContent = summary;
 
         const table = document.createElement("table");
         const head = document.createElement("tr");
@@ -341,6 +413,260 @@ async function main() {
     clearButton.addEventListener("click", () => {
         document.querySelector("arcgis-distance-measurement-2d").clear();
         document.querySelector("arcgis-area-measurement-2d").clear();
+    });
+
+    // ---------- Share this view ----------
+    // Builds a link with the current choices and map position, and copies it
+    shareButton.addEventListener("click", async () => {
+        const center = mapElement.view.center;
+        const settings = new URLSearchParams({
+            view: viewSelect.value,
+            area: areaSelect.value,
+            highlight: needsHelpBox.checked ? "1" : "0",
+            x: center.longitude.toFixed(4),
+            y: center.latitude.toFixed(4),
+            z: mapElement.view.zoom.toFixed(2)
+        });
+        const pageAddress = window.location.href.split("?")[0].split("#")[0];
+        const link = pageAddress + "?" + settings.toString();
+
+        // Show the link so it can be copied by hand if automatic copying is not allowed
+        shareLink.value = link;
+        shareLink.hidden = false;
+        shareLink.select();
+        try {
+            await navigator.clipboard.writeText(link);
+            setStatus("Link copied. Anyone who opens it sees this view.");
+        } catch (error) {
+            setStatus("Copy the link below to share this view.");
+        }
+    });
+
+    // ---------- Download image ----------
+    // Takes a screenshot of the map, then draws a north arrow, the clicked tract's ratings,
+    // and a caption with a title, legend and data credit.
+
+    // North arrow in the top-right corner of the map. "size" is in screen pixels;
+    // k scales it to the screenshot, which can have more pixels than the screen.
+    function drawNorthArrow(context, centerX, top, k) {
+        const size = 36 * k;
+        context.save();
+        context.translate(centerX, top + 24 * k + size / 2);
+        // The map can be rotated (right-click and drag); turn the arrow with it
+        context.rotate(mapElement.view.rotation * Math.PI / 180);
+
+        // White backing circle so the arrow shows on any basemap
+        context.fillStyle = "rgba(255, 255, 255, 0.85)";
+        context.beginPath();
+        context.arc(0, -6 * k, size * 0.85, 0, 2 * Math.PI);
+        context.fill();
+
+        // Arrow: left half filled, right half outlined
+        context.lineWidth = 1.5 * k;
+        context.strokeStyle = "#111111";
+        context.fillStyle = "#111111";
+        context.beginPath();
+        context.moveTo(0, -size / 2);
+        context.lineTo(-size / 4, size / 2);
+        context.lineTo(0, size / 3);
+        context.closePath();
+        context.fill();
+        context.beginPath();
+        context.moveTo(0, -size / 2);
+        context.lineTo(size / 4, size / 2);
+        context.lineTo(0, size / 3);
+        context.closePath();
+        context.stroke();
+
+        // The letter N above the point
+        context.font = "bold " + 14 * k + "px Georgia, serif";
+        context.textAlign = "center";
+        context.fillText("N", 0, -size / 2 - 4 * k);
+        context.restore();
+    }
+
+    // Splits text into lines no wider than maxWidth, using the context's current font
+    function wrapText(context, text, maxWidth) {
+        const words = text.split(" ");
+        const lines = [];
+        let line = words[0];
+        for (const word of words.slice(1)) {
+            if (context.measureText(line + " " + word).width <= maxWidth) {
+                line += " " + word;
+            } else {
+                lines.push(line);
+                line = word;
+            }
+        }
+        lines.push(line);
+        return lines;
+    }
+
+    // The clicked tract's main popup information, as lines of text
+    function tractLines(attributes) {
+        const lines = ["Census tract in " + attributes.COUNTY + " County"];
+        if (typeof attributes.POPULATION === "number") {
+            lines.push("Population: " + Math.round(attributes.POPULATION).toLocaleString());
+        }
+        for (const view of COMPOSITE_VIEWS) {
+            lines.push(view.label + ": " + (attributes[view.field] || "No rating"));
+        }
+        return lines;
+    }
+
+    downloadButton.addEventListener("click", async () => {
+        try {
+            setStatus("Preparing the image...");
+            const screenshot = await mapElement.view.takeScreenshot({ format: "png" });
+            const mapImage = screenshot.data;
+            // Screenshot pixels per screen pixel (more than 1 on high-resolution screens).
+            // Every size below is in screen pixels and multiplied by k.
+            const k = mapImage.width / mapElement.view.width;
+            const view = currentView();
+            const colors = PALETTES[view.palette];
+            const width = mapImage.width;
+            const margin = 12 * k;
+            const textWidth = width - 2 * margin;
+            const fonts = {
+                title: "bold " + 18 * k + "px Georgia, serif",
+                text: 14 * k + "px Georgia, serif",
+                bold: "bold " + 14 * k + "px Georgia, serif",
+                small: 12 * k + "px Georgia, serif"
+            };
+
+            // ----- 1. Work out the layout before drawing, because the caption's height
+            // depends on how many lines the text wraps to on this screen width -----
+            const measure = document.createElement("canvas").getContext("2d");
+
+            let title = view.label + ": " + areaName();
+            if (needsHelpBox.checked) {
+                title += " (high risk, low resilience highlighted)";
+            }
+            measure.font = fonts.title;
+            const titleLines = wrapText(measure, title, textWidth);
+
+            // The tract box goes on the map if it fits to the left of the north arrow
+            // (about 90 screen pixels wide); otherwise it goes in the caption, wrapped
+            let tractOnMap = false;
+            let tractCaptionLines = [];
+            if (selectedTract) {
+                const lines = tractLines(selectedTract);
+                measure.font = fonts.text;
+                const boxWidth = Math.max(...lines.map((line) => measure.measureText(line).width)) + 20 * k;
+                if (boxWidth <= width - 110 * k) {
+                    tractOnMap = true;
+                } else {
+                    tractCaptionLines = lines.flatMap((line) => wrapText(measure, line, textWidth));
+                }
+            }
+
+            // Legend items placed left to right, starting a new row when one is full
+            measure.font = fonts.text;
+            const legendItems = [];
+            let x = margin;
+            let row = 0;
+            RATINGS.forEach((rating, i) => {
+                const itemWidth = 20 * k + measure.measureText(rating).width;
+                if (x > margin && x + itemWidth > width - margin) {
+                    row++;
+                    x = margin;
+                }
+                legendItems.push({ rating: rating, color: colors[i], x: x, row: row });
+                x += itemWidth + 18 * k;
+            });
+            const legendRows = row + 1;
+
+            measure.font = fonts.small;
+            const creditLines = wrapText(measure,
+                "Data: FEMA National Risk Index, December 2025 (1.20.0). Not endorsed by FEMA.", textWidth);
+
+            const titleLineHeight = 24 * k;
+            const lineHeight = 20 * k;
+            const smallLineHeight = 16 * k;
+            const captionHeight = 12 * k +
+                titleLines.length * titleLineHeight +
+                (tractCaptionLines.length > 0 ? tractCaptionLines.length * lineHeight + 8 * k : 0) +
+                legendRows * lineHeight + 8 * k +
+                creditLines.length * smallLineHeight + 12 * k;
+
+            // ----- 2. Draw -----
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = mapImage.height + captionHeight;
+            const context = canvas.getContext("2d");
+            context.putImageData(mapImage, 0, 0);
+
+            drawNorthArrow(context, width - 40 * k, 0, k);
+
+            // Tract box on the map, in the top-left corner
+            if (tractOnMap) {
+                const lines = tractLines(selectedTract);
+                const padding = 10 * k;
+                context.font = fonts.text;
+                const boxWidth = Math.max(...lines.map((line) => context.measureText(line).width)) + 2 * padding;
+                const boxHeight = lines.length * lineHeight + 2 * padding;
+                context.fillStyle = "rgba(255, 255, 255, 0.9)";
+                context.fillRect(padding, padding, boxWidth, boxHeight);
+                context.strokeStyle = "#999999";
+                context.lineWidth = 1 * k;
+                context.strokeRect(padding, padding, boxWidth, boxHeight);
+                context.fillStyle = "#111111";
+                lines.forEach((line, i) => {
+                    context.font = i === 0 ? fonts.bold : fonts.text;
+                    context.fillText(line, 2 * padding, 2 * padding + (i + 0.75) * lineHeight);
+                });
+            }
+
+            // White caption area under the map
+            context.fillStyle = "#ffffff";
+            context.fillRect(0, mapImage.height, width, captionHeight);
+            context.fillStyle = "#111111";
+            let y = mapImage.height + 12 * k;
+
+            context.font = fonts.title;
+            for (const line of titleLines) {
+                y += titleLineHeight;
+                context.fillText(line, margin, y - 6 * k);
+            }
+
+            if (tractCaptionLines.length > 0) {
+                y += 8 * k;
+                tractCaptionLines.forEach((line, i) => {
+                    y += lineHeight;
+                    context.font = i === 0 ? fonts.bold : fonts.text;
+                    context.fillText(line, margin, y - 5 * k);
+                });
+            }
+
+            // Legend: one color square and label per rating
+            context.font = fonts.text;
+            context.lineWidth = 1 * k;
+            for (const item of legendItems) {
+                const top = y + item.row * lineHeight + 3 * k;
+                context.fillStyle = item.color;
+                context.fillRect(item.x, top, 14 * k, 14 * k);
+                context.strokeStyle = "#999999";
+                context.strokeRect(item.x, top, 14 * k, 14 * k);
+                context.fillStyle = "#111111";
+                context.fillText(item.rating, item.x + 20 * k, top + 12 * k);
+            }
+            y += legendRows * lineHeight + 8 * k;
+
+            context.font = fonts.small;
+            for (const line of creditLines) {
+                y += smallLineHeight;
+                context.fillText(line, margin, y - 4 * k);
+            }
+
+            const download = document.createElement("a");
+            download.href = canvas.toDataURL("image/png");
+            download.download = "tennessee-hazard-map.png";
+            download.click();
+            setStatus("Image downloaded.");
+        } catch (error) {
+            console.error(error);
+            setStatus("Could not create the image: " + error.message, true);
+        }
     });
 
     await update();
