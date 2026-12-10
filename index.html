@@ -8,12 +8,24 @@
     <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
     <meta name="description" content="An interactive map of FEMA National Risk Index ratings across Tennessee.">
 
+    <!-- Link preview (Open Graph): what shows when the link is pasted into a text, LinkedIn, Discord, etc.
+         These addresses must be full URLs to the live site. -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Natural Hazard Risk in Tennessee">
+    <meta property="og:description" content="An interactive map of FEMA National Risk Index ratings across Tennessee, with the 2016 Chimney Tops 2 fire and 2024 Hurricane Helene flooding for context.">
+    <meta property="og:url" content="https://seafoodorange.github.io/tennessee-hazard-risk/">
+    <meta property="og:image" content="https://seafoodorange.github.io/tennessee-hazard-risk/images/preview.png">
+    <meta property="og:image:alt" content="Natural Hazard Risk in Tennessee: an interactive web map">
+    <meta name="twitter:card" content="summary_large_image">
+
     <!-- ArcGIS Maps SDK for JavaScript 5.1 -->
     <script type="module" src="https://js.arcgis.com/5.1/"></script>
-    <link rel="stylesheet" href="https://js.arcgis.com/5.1/esri/themes/light/main.css">
+    <!-- js/site.js switches this between the SDK's light and dark themes -->
+    <link rel="stylesheet" id="esriTheme" href="https://js.arcgis.com/5.1/esri/themes/dark/main.css">
 
-    <!-- Site styles (after the SDK styles so they can override them) and site script -->
+    <!-- Site styles and site script -->
     <link rel="stylesheet" href="css/styles.css">
+    <script src="js/site.js"></script>
     <script src="js/main.js" defer></script>
 </head>
 
@@ -21,16 +33,18 @@
 
     <header class="site-header">
         <nav class="site-nav" aria-label="Page sections">
-            <a class="brand" href="#top">Tennessee Hazard Risk</a>
-            <ul>
+            <a class="skip-link" href="#mapApp">Skip to map</a>
+            <button type="button" class="menu-button" id="menuButton" aria-expanded="false" aria-controls="navLinks">Menu</button>
+            <ul class="nav-links" id="navLinks">
                 <li><a href="#background">Background</a></li>
-                <li><a href="#explore">Explore</a></li>
+                <li><a href="#explore">Map</a></li>
                 <li><a href="#data">Data</a></li>
                 <li><a href="#analysis">Analysis</a></li>
                 <li><a href="#limitations">Limitations</a></li>
                 <li><a href="#glossary">Glossary</a></li>
                 <li><a href="#credits">Credits</a></li>
             </ul>
+            <button type="button" class="theme-toggle" id="themeToggle" aria-pressed="false">Light mode</button>
         </nav>
     </header>
 
@@ -42,17 +56,16 @@
                 <h1>Natural Hazard Risk in Tennessee</h1>
                 <p class="lead">Where are expected losses from natural hazards highest, and where is community resilience
                     lowest? Find out with this interactive map of FEMA's National Risk Index across the state of Tennessee.</p>
-                <p class="byline">Logan Dixon &middot; December 3, 2026</p>
+                <p class="byline">December 2026</p>
             </div>
+            <p class="hero-credit">Photo: Pasquale Mingarelli</p>
         </section>
 
         <!-- Background -->
         <section class="section" id="background">
             <div class="container">
                 <h2>Background</h2>
-                <p class="section-intro">Tennessee's state hazard mitigation plan identifies 13 hazards of prime concern. A
-                    state commission presentation also notes a seismic zone in East Tennessee, in addition to the New Madrid
-                    zone in West Tennessee. Two recent disasters in the Appalachian part of the state show how different
+                <p class="section-intro">Tennessee's state hazard mitigation plan identifies 13 hazards of prime concern. Two recent disasters in the Appalachian part of the state show how different
                     those hazards can be.</p>
 
                 <div class="event-grid">
@@ -63,15 +76,14 @@
                             <figcaption>NPS photo by Warren Bielenberg</figcaption>
                         </figure>
                         <h3>Chimney Tops 2 fire, November 2016</h3>
-                        <p>The Chimney Tops 2 fire was one of many fires in the 2016 Great Smoky Mountains wildfires, also known
-                            as the Sevier County fires. It was reported in Great Smoky Mountains National Park on November 23,
+                        <p>The Chimney Tops 2 fire was one of many fires, together known as the Sevier County fires. It was reported in Great Smoky Mountains National Park on November 23,
                             2016, and for several days crews worked to hold it inside a containment area. On November 28,
                             exceptional drought and winds gusting up to 87 mph drove it out of the park, where it merged with
                             other fires, many started by embers and downed power lines, and burned into Gatlinburg in Sevier
                             County. The fires burned about 17,000 acres, about 11,000 of them inside the park, damaged or
                             destroyed 2,460 structures, and killed 14 people. Reported property losses of up to $2 billion vary
                             widely by source.</p>
-                        <p class="event-link">On the map: <strong>Sevier County</strong> (Area in focus).</p>
+                        <p class="event-link">On the map: <strong>Sevier County</strong> (AREA IN FOCUS).</p>
                         <p class="sources">Sources:
                             <a href="https://www.nps.gov/grsm/learn/chimney-tops-2-fire.htm" target="_blank" rel="noopener">National Park Service</a>,
                             <a href="https://lessons.wildfire.gov/incident/chimney-tops-2-fire-review-2016" target="_blank" rel="noopener">U.S. Forest Service review</a>,
@@ -85,19 +97,21 @@
                             <figcaption>Tennessee Emergency Management Authority</figcaption>
                         </figure>
                         <h3>Hurricane Helene flooding, September 2024</h3>
-                        <p>Remnants of Hurricane Helene brought record flooding to East Tennessee on September 26&ndash;27, 2024,
-                            with more than 10 inches of rain in some counties. A Tennessee Valley Authority spokesperson described
-                            the rainfall on the Nolichucky River watershed as about a 1-in-5,000-year event. In Erwin, the flooded
-                            Nolichucky stranded more than 50 patients and staff on the roof of Unicoi County Hospital until they
-                            were rescued by helicopter, and washed away part of the I-26 bridges over the river. Early on
-                            September 28, the TVA warned that failure of the Nolichucky Dam was imminent and local authorities
-                            ordered an evacuation; by late morning the river was falling. As of October 11, 2024, 17 deaths in
-                            Tennessee were confirmed, and by October 4, individuals in eight counties could apply for FEMA
-                            assistance.</p>
-                        <p class="event-link">On the map: the <strong>eight counties</strong> (Area in focus): Carter, Cocke,
+                        <p>A frontal system followed by the remnants of Hurricane Helene brought record flooding to East
+                            Tennessee in late September 2024. Many areas received 6 to 10 inches of rain between September 23
+                            and 30, and the Tennessee Valley Authority (TVA) reported that the Tennessee River watershed received
+                            about two months of normal rainfall in three days. In Erwin, the flooded Nolichucky River stranded
+                            more than 50 patients and staff on the roof of Unicoi County Hospital until they were rescued by
+                            helicopter, and washed away part of the I-26 bridges over the river. On September 27, TVA declared a
+                            Condition Red (imminent breach) warning at the Nolichucky Dam and local authorities ordered an
+                            evacuation. As of October 11, 2024, 17 deaths in Tennessee were confirmed, and by
+                            October 4, individuals in eight counties could apply for FEMA assistance.</p>
+                        <p class="event-link">On the map: the <strong>eight counties</strong> (AREA IN FOCUS): Carter, Cocke,
                             Greene, Hamblen, Hawkins, Johnson, Unicoi and Washington.</p>
                         <p class="sources">Sources:
-                            <a href="https://www.aol.com/helenes-path-created-destruction-east-223436753.html" target="_blank" rel="noopener">Knoxville News Sentinel</a>,
+                            <a href="https://storymaps.arcgis.com/stories/57af2ac1866f42d58bedb2f3c2154f8b" target="_blank" rel="noopener">University of Tennessee StoryMap</a>,
+                            <a href="https://s205.q4cdn.com/318912997/files/doc_news/2024/11/1/BE_FINAL-Helene-Media-Release-11_1_2024-Copy.pdf" target="_blank" rel="noopener">TVA media release</a>,
+                            <a href="https://noaasis.noaa.gov/pdf/docs/TWG2025/1515%20User%20Report%e2%80%93TVA%20Leo%20Britt.pdf" target="_blank" rel="noopener">TVA presentation</a>,
                             <a href="https://cbsnews.com/amp/miami/news/tennessee-hospital-roof-rescue-ballad-health-hurricane-helene-erwin-flooding" target="_blank" rel="noopener">CBS News</a>,
                             <a href="https://www.tn.gov/tema/news/2024/10/4/flash-report--11-hurricane-helene.html" target="_blank" rel="noopener">TEMA Flash Report #11</a>,
                             <a href="https://www.tn.gov/tema/news/2024/10/11/flash-report--18-hurricane-helene.html" target="_blank" rel="noopener">TEMA Flash Report #18</a>,
@@ -139,7 +153,7 @@
                     </article>
                 </div>
 
-                <div class="explore">
+                <div class="explore" id="mapApp">
                     <aside class="controls" aria-label="Map controls">
                         <label for="viewSelect">Map shows</label>
                         <select id="viewSelect"></select>
@@ -161,19 +175,37 @@
                         <div class="table-wrap" id="statsTable"></div>
                         <p class="status" id="status">Starting&hellip;</p>
 
-                        <h3 class="tools-title">Map tools</h3>
-                        <ul class="tools-list">
+                        <div class="button-row">
+                            <button type="button" class="panel-button" id="shareButton">Share this view</button>
+                            <button type="button" class="panel-button" id="downloadButton">Download image</button>
+                        </div>
+                        <input type="text" class="share-link" id="shareLink" readonly hidden aria-label="Link to this view">
+                        <button type="button" class="panel-button clear-row" id="clearButton">Clear measurements</button>
+
+                        <!-- A <details> element opens and closes when its <summary> is clicked, with no JavaScript.
+                             js/site.js opens it on wide screens; on phones it starts closed. -->
+                        <details class="tools-info" id="toolsInfo">
+                            <summary>How to use the map tools</summary>
+                            <ul class="tools-list">
                             <li><strong>Layers</strong> and <strong>Basemap gallery</strong> (top right): turn the risk
                                 layer on or off, or change the background map.</li>
+                            <li><strong>Legend</strong> (bottom right): open or close the color key.</li>
                             <li><strong>Measure distance</strong>: click points on the map; double-click to finish.</li>
                             <li><strong>Measure area</strong>: click the corners of a shape; double-click to close it.</li>
+                            <li><strong>Share this view</strong>: copies a link that opens the map with the same choices,
+                                position and zoom.</li>
+                            <li><strong>Download image</strong>: saves the current map as a PNG with a title, legend and north
+                                arrow. If you clicked an area first, its main ratings are added in a box.</li>
                         </ul>
-                        <p class="tools-list">Note: Lengths under 100&nbsp;km are measured on a flat map projection (planar) and longer
-                            ones along the Earth's curved surface (geodesic), according to Esri's documentation.</p>
-                        <button type="button" class="clear-button" id="clearButton">Clear measurements</button>
+                            <p class="tools-list">Note: Lengths under 100&nbsp;km are measured on a flat map projection (planar) and longer
+                                ones along the Earth's curved surface (geodesic), according to Esri's documentation.</p>
+                        </details>
                     </aside>
 
-                    <arcgis-map basemap="streets" center="-86, 35.8" zoom="7" popup-component-enabled>
+                    <!-- aria-describedby points screen readers to the written summary of the map in the panel -->
+                    <arcgis-map basemap="hybrid" center="-86, 35.8" zoom="7" popup-component-enabled
+                        aria-label="Map of Tennessee census tracts colored by FEMA National Risk Index rating"
+                        aria-describedby="statsSummary">
                         <arcgis-popup slot="popup"></arcgis-popup>
 
                         <arcgis-zoom slot="top-left"></arcgis-zoom>
@@ -194,7 +226,11 @@
                             <arcgis-area-measurement-2d></arcgis-area-measurement-2d>
                         </arcgis-expand>
 
-                        <arcgis-legend slot="bottom-right"></arcgis-legend>
+                        <!-- The legend is in an expand button so it can be closed on phones, where it would cover
+                             most of the map. js/site.js opens it on wide screens. -->
+                        <arcgis-expand slot="bottom-right" id="legendExpand" expand-icon="legend" expand-tooltip="Legend">
+                            <arcgis-legend></arcgis-legend>
+                        </arcgis-expand>
                         <arcgis-scale-bar slot="bottom-left" unit="dual"></arcgis-scale-bar>
                     </arcgis-map>
                 </div>
@@ -208,7 +244,9 @@
                 <p class="section-intro">The map uses one layer from FEMA's National Risk Index, filtered to Tennessee. It
                     covers 18 natural hazards: avalanche, coastal flooding, cold wave, drought, earthquake, hail, heat wave,
                     hurricane, ice storm, inland flooding, landslide, lightning, strong wind, tornado, tsunami, volcanic
-                    activity, wildfire and winter weather. The terms are defined in the Glossary.</p>
+                    activity, wildfire and winter weather. Hazards with no ratings anywhere in Tennessee are left out of the map
+                    menu; checked against the live layer, these are: <span id="hiddenHazards">(loading)</span>. The terms are
+                    defined in the Glossary.</p>
                 <div class="card-grid">
                     <article class="data-card">
                         <h3>National Risk Index layer</h3>
@@ -260,8 +298,8 @@
 
                 <ol class="steps">
                     <li><strong>Classify.</strong> Each area is colored by the rating FEMA published for the measure chosen
-                        under <em>Map shows</em>, making this a choropleth map. Darker means higher.</li>
-                    <li><strong>Filter.</strong> <em>Area in focus</em> and the checkbox run an attribute query on the layer,
+                        under <em>MAP SHOWS</em>, making this a choropleth map. Darker means higher.</li>
+                    <li><strong>Filter.</strong> <em>AREA IN FOCUS</em> and the checkbox run an attribute query on the layer,
                         such as "which areas in these eight counties have a Very High rating?" Areas that do not match fade
                         out.</li>
                     <li><strong>Summarize.</strong> The table counts the census tracts in focus by rating. Share is the
@@ -353,23 +391,7 @@
                             <li><a href="https://hazards.fema.gov/nri/social-vulnerability" target="_blank" rel="noopener">Social vulnerability</a></li>
                             <li><a href="https://hazards.fema.gov/nri/understanding-scores-ratings" target="_blank" rel="noopener">Understanding scores and ratings</a></li>
                             <li><a href="https://hazards.fema.gov/nri/data-resources" target="_blank" rel="noopener">Data resources and technical documentation</a></li>
-                        </ul>
-                    </article>
-
-                    <article class="data-card">
-                        <h3>Background</h3>
-                        <ul class="source-list">
-                            <li><a href="https://www.tn.gov/tema/prepare/tennessee-threats.html" target="_blank" rel="noopener">Tennessee Emergency Management Agency: Tennessee Threats</a></li>
-                            <li><a href="https://tn.gov/content/dam/tn/tacir/commission-meetings/2019december/2019Dec_Tab9TCommunityResilience_Presentation.pdf" target="_blank" rel="noopener">Tennessee Advisory Commission on Intergovernmental Relations: community resilience presentation (2019)</a></li>
-                            <li><a href="https://www.nps.gov/grsm/learn/chimney-tops-2-fire.htm" target="_blank" rel="noopener">National Park Service: Chimney Tops 2 Fire</a></li>
-                            <li><a href="https://lessons.wildfire.gov/incident/chimney-tops-2-fire-review-2016" target="_blank" rel="noopener">U.S. Forest Service: Chimney Tops 2 Fire Review 2016</a></li>
-                            <li><a href="https://wildfiretoday.com/?p=51775" target="_blank" rel="noopener">Wildfire Today: Chimney Tops 2 Fire at Gatlinburg</a></li>
-                            <li><a href="https://www.aol.com/helenes-path-created-destruction-east-223436753.html" target="_blank" rel="noopener">Knoxville News Sentinel: How Helene's path created destruction in East Tennessee</a></li>
-                            <li><a href="https://www.tn.gov/tema/news/2024/10/4/flash-report--11-hurricane-helene.html" target="_blank" rel="noopener">TEMA: Flash Report #11, Hurricane Helene</a></li>
-                            <li><a href="https://storymaps.arcgis.com/stories/57af2ac1866f42d58bedb2f3c2154f8b" target="_blank" rel="noopener">University of Tennessee: Hurricane Helene Impacts to Northeast Tennessee</a></li>
                             <li><a href="https://experience.arcgis.com/experience/376770c1113943b6b5f6b58ff1c2fb5c/page/FEMA-NRI" target="_blank" rel="noopener">FEMA NRI overview (note on rural tracts)</a></li>
-                            <li><a href="https://www.doi.gov/pressreleases/national-park-service-releases-review-chimney-tops-2-fire" target="_blank" rel="noopener">U.S. Department of the Interior: National Park Service Releases Review of Chimney Tops 2 Fire</a></li>
-                            <li><a href="https://en.wikipedia.org/wiki/2016_Great_Smoky_Mountains_wildfires" target="_blank" rel="noopener">Wikipedia: 2016 Great Smoky Mountains wildfires</a></li>
                         </ul>
                     </article>
 
@@ -381,6 +403,24 @@
                             <li>Photo credits are given under each photo.</li>
                         </ul>
                     </article>
+
+                    <article class="data-card wide-card">
+                        <h3>Background</h3>
+                        <ul class="source-list two-columns">
+                            <li><a href="https://www.tn.gov/tema/new-tema/prepare/know-your-risks.html" target="_blank" rel="noopener">Tennessee Emergency Management Agency: Know Your Risks</a></li>
+                            <li><a href="https://www.nps.gov/grsm/learn/chimney-tops-2-fire.htm" target="_blank" rel="noopener">National Park Service: Chimney Tops 2 Fire</a></li>
+                            <li><a href="https://lessons.wildfire.gov/incident/chimney-tops-2-fire-review-2016" target="_blank" rel="noopener">U.S. Forest Service: Chimney Tops 2 Fire Review 2016</a></li>
+                            <li><a href="https://wildfiretoday.com/?p=51775" target="_blank" rel="noopener">Wildfire Today: Chimney Tops 2 Fire at Gatlinburg</a></li>
+                            <li><a href="https://www.tn.gov/tema/news/2024/10/4/flash-report--11-hurricane-helene.html" target="_blank" rel="noopener">TEMA: Flash Report #11, Hurricane Helene</a></li>
+                            <li><a href="https://storymaps.arcgis.com/stories/57af2ac1866f42d58bedb2f3c2154f8b" target="_blank" rel="noopener">University of Tennessee: Hurricane Helene Impacts to Northeast Tennessee</a></li>
+                            <li><a href="https://s205.q4cdn.com/318912997/files/doc_news/2024/11/1/BE_FINAL-Helene-Media-Release-11_1_2024-Copy.pdf" target="_blank" rel="noopener">Tennessee Valley Authority: Helene media release (November 1, 2024)</a></li>
+                            <li><a href="https://noaasis.noaa.gov/pdf/docs/TWG2025/1515%20User%20Report%e2%80%93TVA%20Leo%20Britt.pdf" target="_blank" rel="noopener">Tennessee Valley Authority: user report presentation (NOAA, 2025)</a></li>
+                            <li><a href="https://cbsnews.com/amp/miami/news/tennessee-hospital-roof-rescue-ballad-health-hurricane-helene-erwin-flooding" target="_blank" rel="noopener">CBS News: Stranded patients, staff airlifted from Tennessee hospital roof</a></li>
+                            <li><a href="https://www.tn.gov/tema/news/2024/10/11/flash-report--18-hurricane-helene.html" target="_blank" rel="noopener">TEMA: Flash Report #18, Hurricane Helene</a></li>
+                            <li><a href="https://en.wikipedia.org/wiki/Hurricane_Helene" target="_blank" rel="noopener">Wikipedia: Hurricane Helene</a></li>
+                            <li><a href="https://www.doi.gov/pressreleases/national-park-service-releases-review-chimney-tops-2-fire" target="_blank" rel="noopener">U.S. Department of the Interior: National Park Service Releases Review of Chimney Tops 2 Fire</a></li>
+                        </ul>
+                    </article>
                 </div>
             </div>
         </section>
@@ -388,9 +428,19 @@
     </main>
 
     <footer class="site-footer">
-        <div class="container">
-            <p><strong>Logan Dixon</strong></p>
-            <p>GISC-2338 Final Project</p>
+        <div class="container footer-row">
+            <div>
+                <p><strong>Logan Dixon</strong></p>
+                <p>GISC-2338 Final Project</p>
+            </div>
+            <p class="email">
+                <!-- Envelope icon, drawn in the current text color; aria-hidden because the address is already written -->
+                <svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                    <rect x="2.5" y="5" width="19" height="14" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+                    <path d="M3 6 L12 13 L21 6" fill="none" stroke="currentColor" stroke-width="1.6"/>
+                </svg>
+                loganbusinessd4@gmail.com
+            </p>
         </div>
     </footer>
 
